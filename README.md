@@ -12,7 +12,6 @@ repo defines the trigger and delegates to them.
 | Template | Purpose |
 |----------|---------|
 | [`docker-build.yml`](.github/workflows/docker-build.yml) | Build a Docker image, derive tags from the upstream `FROM` version, and push to GHCR. |
-| [`claude-code-review.yml`](.github/workflows/claude-code-review.yml) | Automatic Claude review on every pull request. |
 | [`claude-assistant.yml`](.github/workflows/claude-assistant.yml) | Interactive `@claude` assistant for comments and issues. |
 
 ## Opting in
@@ -44,37 +43,12 @@ jobs:
       upstream_name_short: node
 ```
 
-### Claude PR review
-
-Requires a repo secret `CLAUDE_CODE_OAUTH_TOKEN` (generate with
-`claude setup-token`).
-
-```yaml
-name: Claude Code Review
-on:
-  pull_request:
-    types: [opened, synchronize, ready_for_review, reopened]
-
-jobs:
-  review:
-    uses: dephekt/ci-templates/.github/workflows/claude-code-review.yml@main
-    permissions:
-      contents: read
-      pull-requests: write
-      issues: read
-      id-token: write
-    secrets:
-      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-```
-
-Defaults reproduce the reference config (Opus 4.8 at `xhigh`, the `code-review`
-plugin). Override per repo via `with:` — e.g. `model`, `effort`, `plugins`,
-`prompt`, `allowed_tools`.
-
 ### Claude `@claude` assistant
 
-Same `CLAUDE_CODE_OAUTH_TOKEN` secret. The template only acts when a comment,
-review, or issue mentions `@claude`.
+No secret: the template authenticates through Anthropic Console workload
+identity federation, whose rule lists the repositories allowed to use it, so a
+new repo must be added to that rule. The template only acts when a person's
+comment, review or issue mentions `@claude`.
 
 ```yaml
 name: Claude Code
@@ -97,6 +71,4 @@ jobs:
       issues: read
       id-token: write
       actions: read
-    secrets:
-      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
 ```
