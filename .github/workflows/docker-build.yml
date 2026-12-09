@@ -31,6 +31,11 @@ on:
         required: false
         type: string
         default: ""
+      extra_tags:
+        required: false
+        type: string
+        default: ""
+        description: "Extra docker/metadata-action tag rules, one per line, such as type=raw,value=sha-abc1234"
 
 permissions:
   contents: read
@@ -79,6 +84,7 @@ jobs:
             type=ref,event=branch,enable=${{ github.ref_name != 'main' }},suffix=-${{ steps.upstream.outputs.UPSTREAM_NAME }}${{ steps.upstream.outputs.UPSTREAM_VERSION }}
             type=sha
             type=ref,event=pr
+            ${{ inputs.extra_tags }}
 
       - name: Login to GHCR
         if: github.event_name != 'pull_request'
