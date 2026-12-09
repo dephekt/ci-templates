@@ -1,7 +1,8 @@
 # ci-templates
 
 Reusable GitHub Actions workflows shared across `dephekt` repos. Each repo opts
-in with a small **caller** workflow that references a template here at `@main`.
+in with a small **caller** workflow that references a template here at `@main`
+or at a commit.
 
 Templates live in [`.github/workflows/`](.github/workflows/) and are keyed on
 `on: workflow_call`, so they don't run on their own — a caller in the consuming
@@ -42,6 +43,9 @@ jobs:
       upstream_image_search: docker.io/node
       upstream_name_short: node
 ```
+
+`extra_tags` adds tag rules, one per line, to the computed ones, for example
+`type=raw,value=sha-abc1234` to tag by a commit other than the one being built.
 
 ### Claude `@claude` assistant
 
